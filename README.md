@@ -4,8 +4,6 @@
 > **Team:** Chenning Cai *(Compiler Architecture & Cost Model)* · Kishan *(Execution Pipeline & GPU Profiling)* · Natalie *(Validation & Greedy Optimization)*  
 > *Note: The full codebase is maintained in a private UW–Madison SAIL team repository. This showcase documents the system architecture, cost formulation, core graph-rewriting passes, and cross-GPU cluster benchmarks.*
 
-<!-- If you upload the 2-minute demo video to YouTube (Unlisted), uncomment the line below -->
-<!-- **[▶ Watch 2-Minute End-to-End Demo Video](https://youtu.be/your-video-id)** -->
 
 ## Overview
 Deep learning inference workloads frequently waste execution time on kernel-launch overhead and redundant GPU global-memory round-trips between consecutive operators. **NeuroWeaver** is an automatic, cost-aware graph compiler built on **PyTorch (`torch.fx`)** that traces standard `nn.Module` graphs, evaluates candidate operator fusions under explicit GPU memory budgets, and returns a numerically verified optimized model with zero user code changes.
@@ -48,7 +46,7 @@ $$J(s) = \alpha \frac{L(s)}{L_{\text{base}}} + \beta \frac{M(s)}{M_{\text{base}}
 - **Small-Batch Regression Guard:** Detects launch-overhead regimes (e.g., small-batch MLPs with batch size $\le 32$ and baseline latency $< 0.30\text{ ms}$) and bypasses fusion when wrapper overhead outweighs memory-bandwidth savings.
 
 ### 2. `torch.fx` Graph Rewriting & Conv+BN Weight Folding
-Designed the symbolic graph passes that rewrite `fx.GraphModule` topology and fold BatchNorm parameters directly into Conv2d weights at inference time:
+Designed the symbolic graph passes that rewrite `fx.GraphModule` topology and fold BatchNorm parameters directly into Conv2d weights at inference time, alongside lower-level Triton kernel fusion exploration:
 
 ```python
 # Exact Conv2d + BatchNorm2d weight folding (inference mode)
@@ -105,4 +103,4 @@ Every transformation passes staged equivalence checks before being accepted:
 - *Detailed architecture walkthrough available upon request.*
 
 ## Tech Stack
-`Python` · `PyTorch (torch.fx)` · `CUDA Profiling` · `Docker` · `HTCondor` · `CHTC GPU Clusters`# NeuroWeaver-Overview
+`Python` · `PyTorch (torch.fx)` · `Triton` · `CUDA Profiling` · `Docker` · `HTCondor` · `CHTC GPU Clusters`# NeuroWeaver-Overview
